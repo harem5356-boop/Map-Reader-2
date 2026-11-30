@@ -1,0 +1,1274 @@
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>نقشه‌خوان هوشمند</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="theme-color" content="#0d47a1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Tahoma,sans-serif;background:#f1f5f9;color:#0f172a;padding-bottom:30px}
+header{background:linear-gradient(135deg,#0d47a1,#1976d2);color:#fff;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.brand{font-size:16px;font-weight:bold}
+.brand small{display:block;font-size:11px;opacity:.85;font-weight:normal;margin-top:2px}
+.top-actions{display:flex;gap:6px}
+.btn{border:0;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:13px;font-weight:bold;cursor:pointer;background:#1565c0;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn.white{background:#fff;color:#0d47a1}
+.btn.green{background:#2e7d32}
+.btn.orange{background:#ef6c00}
+.btn.red{background:#c62828}
+.btn.gray{background:#475569}
+.btn.outline{background:#e2e8f0;color:#1e293b}
+.btn.active-tab{background:#0d47a1;color:#fff;box-shadow:0 2px 6px rgba(13,71,161,.35)}
+
+.card{background:#fff;margin:8px;padding:10px;border-radius:14px;box-shadow:0 1px 5px rgba(0,0,0,.08)}
+.upload-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.file-label{background:#eff6ff;border:1.5px dashed #3b82f6;color:#1d4ed8;padding:10px;border-radius:10px;text-align:center;font-size:13px;font-weight:bold;cursor:pointer;display:block}
+.file-label input{display:none}
+
+.pdf-bar{display:none;align-items:center;justify-content:space-between;margin-top:8px;background:#f8fafc;padding:6px 8px;border-radius:9px;font-size:12px}
+.scale-badge{display:inline-block;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:bold}
+.scale-no{background:#fef2f2;color:#b91c1c}
+.scale-ok{background:#ecfdf5;color:#047857}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;background:#f1f5f9;padding:4px;border-radius:12px;margin-bottom:8px}
+.hint{background:#fffbeb;color:#92400e;border:1px solid #fde68a;padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.8;margin-bottom:8px}
+
+.map-wrap{position:relative;width:100%;height:56vh;min-height:340px;max-height:520px;background:#cbd5e1;border:2px solid #334155;border-radius:12px;overflow:hidden}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+#loupe{position:absolute;top:8px;left:8px;width:96px;height:96px;border:3px solid #0d47a1;border-radius:50%;background:#fff;display:none;z-index:10;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.map-float{position:absolute;bottom:8px;left:8px;display:flex;flex-direction:column;gap:5px;z-index:8}
+.map-float button{width:38px;height:38px;border-radius:10px;border:0;background:rgba(15,23,42,.8);color:#fff;font-size:17px;font-weight:bold;cursor:pointer}
+
+.action-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.action-bar .main-act{flex:1;min-width:170px;padding:12px;font-size:14px}
+
+.panel-opt{background:#f8fafc;border:1px solid #e2e8f0;padding:8px;border-radius:10px;margin-bottom:8px;font-size:12px}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}
+input[type=number],input[type=text]{padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:14px;width:100%}
+.inline-input{width:95px !important;text-align:center}
+
+.doc-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+.stat-box{background:#f0fdf4;border:1px solid #bbf7d0;padding:9px;border-radius:10px}
+.stat-box.blue{background:#eff6ff;border-color:#bfdbfe}
+.stat-box span{display:block;font-size:11px;color:#475569}
+.stat-box b{font-size:15px;color:#0f172a}
+.walls-list{font-size:12px;background:#f8fafc;padding:8px;border-radius:8px;line-height:1.9;max-height:130px;overflow:auto}
+
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th,td{border-bottom:1px solid #e2e8f0;padding:7px 4px;text-align:right}
+th{background:#f1f5f9;color:#334155}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    📐 نقشه‌خوان هوشمند
+    <small>تحلیل پلان و مقطع ساختمانی • نسخه ۵</small>
+  </div>
+  <div class="top-actions">
+    <button class="btn sm white" id="installBtn" onclick="installApp()">⬇️ نصب اپ</button>
+  </div>
+</header>
+
+<!-- ۱. بارگذاری نقشه -->
+<div class="card">
+  <div class="upload-row">
+    <label class="file-label">
+      📂 انتخاب عکس یا PDF
+      <input type="file" id="fileIn" accept="image/*,.pdf,application/pdf">
+    </label>
+    <label class="file-label">
+      📷 عکس با دوربین
+      <input type="file" id="camIn" accept="image/*" capture="environment">
+    </label>
+  </div>
+
+  <div class="pdf-bar" id="pdfBar">
+    <button class="btn sm outline" onclick="changePage(-1)">◀ قبلی</button>
+    <span id="pageTxt">صفحه ۱</span>
+    <button class="btn sm outline" onclick="changePage(1)">بعدی ▶</button>
+  </div>
+
+  <div class="row" style="justify-content:space-between;margin-top:8px">
+    <span id="scaleBadge" class="scale-badge scale-no">⚠️ مقیاس تنظیم نشده</span>
+    <span style="font-size:11px;color:#64748b">حرکت نقشه: ۱ انگشت | زوم: ۲ انگشت</span>
+  </div>
+</div>
+
+<!-- ۲. بوم نقشه و ابزارها -->
+<div class="card">
+  <div class="tabs">
+    <button id="tabScale" class="btn outline active-tab" onclick="setMode('scale')">📏 ۱. مقیاس</button>
+    <button id="tabAuto" class="btn outline" onclick="setMode('auto')">🪄 ۲. تشخیص خودکار</button>
+    <button id="tabDraw" class="btn outline" onclick="setMode('draw')">✏️ ۳. رسم و خط‌کش</button>
+  </div>
+
+  <div id="hintBox" class="hint">
+    ابتدا عکس یا PDF نقشه را بارگذاری کنید.
+  </div>
+
+  <!-- تنظیمات حالت مقیاس -->
+  <div id="optScale" class="panel-opt">
+    <div class="row">
+      <span>طول واقعی خط مرجع (متر):</span>
+      <input type="number" id="refLen" class="inline-input" value="5" step="0.01" oninput="recalcScale()">
+      <button class="btn sm outline" onclick="resetScale()">شروع مجدد مقیاس</button>
+    </div>
+    <div id="pdfScaleRow" class="row" style="display:none;margin-top:6px">
+      <span>یا مقیاس آماده PDF:</span>
+      <button class="btn sm outline" onclick="setPdfScale(50)">۱:۵۰</button>
+      <button class="btn sm outline" onclick="setPdfScale(100)">۱:۱۰۰</button>
+      <button class="btn sm outline" onclick="setPdfScale(200)">۱:۲۰۰</button>
+    </div>
+  </div>
+
+  <!-- تنظیمات حالت خودکار -->
+  <div id="optAuto" class="panel-opt" style="display:none">
+    <div class="row">
+      <span>تشخیص خطوط:</span>
+      <button id="sens0" class="btn sm outline" onclick="setSens(10,0)">کم‌رنگ</button>
+      <button id="sens1" class="btn sm active-tab" onclick="setSens(18,1)">معمولی</button>
+      <button id="sens2" class="btn sm outline" onclick="setSens(30,2)">حذف هاشور</button>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <span>بستن بازشو/درگاه:</span>
+      <button id="gapA" class="btn sm active-tab" onclick="setGap('auto','gapA')">خودکار</button>
+      <button id="gap1" class="btn sm outline" onclick="setGap(1,'gap1')">کم</button>
+      <button id="gap5" class="btn sm outline" onclick="setGap(5,'gap5')">متوسط</button>
+      <button id="gap9" class="btn sm outline" onclick="setGap(9,'gap9')">زیاد</button>
+      <button class="btn sm orange" onclick="detectAllRooms()">🤖 تحلیل کل نقشه</button>
+    </div>
+  </div>
+
+  <!-- تنظیمات حالت رسم دستی -->
+  <div id="optDraw" class="panel-opt" style="display:none">
+    <div class="row" style="justify-content:space-between">
+      <label style="display:flex;align-items:center;gap:5px;cursor:pointer">
+        <input type="checkbox" id="orthoChk" checked>
+        <span>کمک‌رسم زاویه صاف (۹۰ درجه)</span>
+      </label>
+      <span style="color:#64748b">گوشه‌ها با نگه‌داشتن قابل جابه‌جایی‌اند</span>
+    </div>
+  </div>
+
+  <!-- صفحه نمایش نقشه -->
+  <div class="map-wrap">
+    <canvas id="cv"></canvas>
+    <canvas id="loupe" width="110" height="110"></canvas>
+    <div class="map-float">
+      <button onclick="zoomStep(1.3)" title="بزرگ‌نمایی">＋</button>
+      <button onclick="zoomStep(0.77)" title="کوچک‌نمایی">－</button>
+      <button onclick="fitView();draw()" title="تمام‌صفحه">⛶</button>
+    </div>
+  </div>
+
+  <!-- دکمه‌های عملیاتی زیر نقشه -->
+  <div class="action-bar">
+    <button id="centerActBtn" class="btn green main-act" onclick="actAtCenter()">🎯 ثبت نقطه در مرکز (+)</button>
+    <button class="btn outline" onclick="undoAction()">↩ برگشت</button>
+    <button class="btn red" onclick="clearCurrent()">پاک کردن</button>
+  </div>
+</div>
+
+<!-- ۳. جزئیات و محاسبات پلان یا مقطع -->
+<div class="card">
+  <div class="doc-switch">
+    <button id="docPlan" class="btn active-tab" onclick="setDocType('plan')">🏠 محاسبات پلان</button>
+    <button id="docSec" class="btn outline" onclick="setDocType('sec')">🏢 محاسبات مقطع / نما</button>
+  </div>
+
+  <div class="row" style="margin-bottom:6px">
+    <span id="extraParamLbl" style="font-size:12px">ارتفاع دیوارها (متر):</span>
+    <input type="number" id="extraParam" class="inline-input" value="2.80" step="0.05" oninput="updateStats()">
+  </div>
+
+  <div id="liveResult">
+    <div class="hint" style="margin:0">هنوز فضایی انتخاب یا رسم نشده است.</div>
+  </div>
+
+  <div class="row" style="margin-top:10px">
+    <input type="text" id="itemName" placeholder="نام فضا یا مقطع (مثلاً: پذیرایی، خواب ۱، رمپ)" style="flex:1">
+    <button class="btn green" onclick="saveCurrent()">➕ افزودن به لیست متره</button>
+  </div>
+</div>
+
+<!-- ۴. جدول ریز متره ذخیره شده -->
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <b>📋 جدول ریز متره و محاسبات</b>
+    <div class="row">
+      <button class="btn sm outline" onclick="copyReport()">کپی متن</button>
+      <button class="btn sm green" onclick="exportCSV()">خروجی اکسل CSV</button>
+      <button class="btn sm red" onclick="clearSaved()">حذف لیست</button>
+    </div>
+  </div>
+  <div id="savedWrap" style="overflow-x:auto">
+    <p style="font-size:12px;color:#64748b">موردی ثبت نشده است.</p>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const loupe = $('loupe'), lctx = loupe.getContext('2d');
+
+let deferredPrompt = null;
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+function installApp() {
+  if (deferredPrompt) deferredPrompt.prompt();
+  else alert('در مرورگر Chrome از منوی سه‌نقطه بالا گزینه «Install app / نصب برنامه» را بزنید.');
+}
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+// وضعیت کلی برنامه
+let img = new Image(), imgLoaded = false;
+let pdfDoc = null, pdfPage = 1, pdfRenderScale = 1;
+let view = { x: 0, y: 0, scale: 1 }, cssW = 350, cssH = 400, dpr = 1;
+
+let mode = 'scale'; // 'scale' | 'auto' | 'draw'
+let docType = 'plan'; // 'plan' | 'sec'
+let calPts = [], ppm = null; // pixels per meter
+let points = []; // رئوس شکل فعلی در مختصات تصویر
+let batchRooms = []; // تحلیل یکجای کل نقشه
+let savedItems = [];
+
+// داده‌های پردازش تصویر برای تحلیل خودکار
+let workW = 0, workH = 0, workScale = 1;
+let gray = null, integral = null, rawWall = null;
+let wallSens = 18, gapSetting = 'auto';
+
+function initCanvasSize() {
+  const rect = cv.parentElement.getBoundingClientRect();
+  cssW = Math.max(280, Math.floor(rect.width));
+  cssH = Math.max(320, Math.floor(rect.height));
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = cssW * dpr;
+  cv.height = cssH * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function fitView() {
+  if (!imgLoaded) return;
+  const pad = 16;
+  view.scale = Math.min((cssW - pad * 2) / img.naturalWidth, (cssH - pad * 2) / img.naturalHeight);
+  view.x = (cssW - img.naturalWidth * view.scale) / 2;
+  view.y = (cssH - img.naturalHeight * view.scale) / 2;
+}
+
+function screenToImg(p) {
+  return { x: (p.x - view.x) / view.scale, y: (p.y - view.y) / view.scale };
+}
+function imgToScreen(p) {
+  return { x: view.x + p.x * view.scale, y: view.y + p.y * view.scale };
+}
+function dist(a, b) { return Math.hypot(b.x - a.x, b.y - a.y); }
+
+// بارگذاری فایل عکس یا PDF
+$('fileIn').addEventListener('change', e => loadUserFile(e.target.files[0]));
+$('camIn').addEventListener('change', e => loadUserFile(e.target.files[0]));
+
+async function loadUserFile(file) {
+  if (!file) return;
+  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+  if (isPdf) {
+    try {
+      const buf = await file.arrayBuffer();
+      pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+      pdfPage = 1;
+      $('pdfBar').style.display = 'flex';
+      $('pdfScaleRow').style.display = 'flex';
+      await renderPdfPage();
+    } catch (err) {
+      alert('خطا در باز کردن PDF. اتصال اینترنت را بررسی کنید.');
+    }
+  } else {
+    pdfDoc = null;
+    $('pdfBar').style.display = 'none';
+    $('pdfScaleRow').style.display = 'none';
+    loadImageSrc(URL.createObjectURL(file));
+  }
+}
+
+async function renderPdfPage() {
+  if (!pdfDoc) return;
+  const page = await pdfDoc.getPage(pdfPage);
+  const vp1 = page.getViewport({ scale: 1 });
+  pdfRenderScale = Math.min(2.5, 2100 / Math.max(vp1.width, vp1.height));
+  const vp = page.getViewport({ scale: pdfRenderScale });
+  const off = document.createElement('canvas');
+  off.width = vp.width; off.height = vp.height;
+  const octx = off.getContext('2d');
+  octx.fillStyle = '#ffffff';
+  octx.fillRect(0, 0, off.width, off.height);
+  await page.render({ canvasContext: octx, viewport: vp }).promise;
+  $('pageTxt').innerText = `صفحه ${pdfPage} از ${pdfDoc.numPages}`;
+  loadImageSrc(off.toDataURL('image/png'));
+}
+
+function changePage(dir) {
+  if (!pdfDoc) return;
+  const next = pdfPage + dir;
+  if (next >= 1 && next <= pdfDoc.numPages) { pdfPage = next; renderPdfPage(); }
+}
+
+function loadImageSrc(src) {
+  img = new Image();
+  img.onload = () => {
+    imgLoaded = true;
+    calPts = []; ppm = null; points = []; batchRooms = [];
+    updateScaleBadge();
+    prepareVisionData();
+    fitView();
+    setMode('scale');
+    draw();
+    updateStats();
+  };
+  img.src = src;
+}
+
+// آماده‌سازی تصویر با آستانه‌گذاری تطبیقی (مقاوم در برابر سایه عکس و پس‌زمینه تیره اتوکد)
+function prepareVisionData() {
+  const maxDim = 920;
+  workScale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+  workW = Math.max(10, Math.round(img.naturalWidth * workScale));
+  workH = Math.max(10, Math.round(img.naturalHeight * workScale));
+
+  const off = document.createElement('canvas');
+  off.width = workW; off.height = workH;
+  const octx = off.getContext('2d', { willReadFrequently: true });
+  octx.fillStyle = '#ffffff';
+  octx.fillRect(0, 0, workW, workH);
+  octx.drawImage(img, 0, 0, workW, workH);
+
+  const rgba = octx.getImageData(0, 0, workW, workH).data;
+  const total = workW * workH;
+  gray = new Uint8Array(total);
+  let darkPixels = 0;
+
+  for (let i = 0, p = 0; i < total; i++, p += 4) {
+    const lum = Math.round(rgba[p] * 0.299 + rgba[p + 1] * 0.587 + rgba[p + 2] * 0.114);
+    gray[i] = lum;
+    if (lum < 70) darkPixels++;
+  }
+  // اگر پس‌زمینه نقشه تیره است (مثل صفحه سیاه اتوکد)، خودکار معکوس شود
+  if (darkPixels > total * 0.52) {
+    for (let i = 0; i < total; i++) gray[i] = 255 - gray[i];
+  }
+
+  integral = new Float64Array((workW + 1) * (workH + 1));
+  const iw = workW + 1;
+  for (let y = 1; y <= workH; y++) {
+    let rowSum = 0;
+    for (let x = 1; x <= workW; x++) {
+      rowSum += gray[(y - 1) * workW + (x - 1)];
+      integral[y * iw + x] = integral[(y - 1) * iw + x] + rowSum;
+    }
+  }
+  buildRawWalls();
+}
+
+function buildRawWalls() {
+  if (!gray || !integral) return;
+  rawWall = new Uint8Array(workW * workH);
+  const iw = workW + 1, R = 14;
+  for (let y = 0; y < workH; y++) {
+    const y1 = Math.max(0, y - R), y2 = Math.min(workH, y + R + 1);
+    for (let x = 0; x < workW; x++) {
+      const x1 = Math.max(0, x - R), x2 = Math.min(workW, x + R + 1);
+      const area = (x2 - x1) * (y2 - y1);
+      const sum = integral[y2 * iw + x2] - integral[y1 * iw + x2] - integral[y2 * iw + x1] + integral[y1 * iw + x1];
+      const mean = sum / area;
+      const g = gray[y * workW + x];
+      if (g < mean - wallSens || g < 95) rawWall[y * workW + x] = 1;
+    }
+  }
+}
+
+function setSens(val, idx) {
+  wallSens = val;
+  [0, 1, 2].forEach(i => $('sens' + i).classList.toggle('active-tab', i === idx));
+  buildRawWalls();
+}
+
+function setGap(val, btnId) {
+  gapSetting = val;
+  ['gapA', 'gap1', 'gap5', 'gap9'].forEach(id => $(id).classList.toggle('active-tab', id === btnId));
+}
+
+// ضخیم‌سازی سریع خطوط دیوار برای بستن شکاف درها
+function dilateMask(src, w, h, radius) {
+  if (radius <= 0) return src.slice();
+  const tmp = new Uint8Array(w * h), out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const x1 = Math.max(0, x - radius), x2 = Math.min(w - 1, x + radius);
+      for (let k = x1; k <= x2; k++) { if (src[row + k]) { tmp[row + x] = 1; break; } }
+    }
+  }
+  for (let y = 0; y < h; y++) {
+    const y1 = Math.max(0, y - radius), y2 = Math.min(h - 1, y + radius);
+    for (let x = 0; x < w; x++) {
+      for (let k = y1; k <= y2; k++) { if (tmp[k * w + x]) { out[y * w + x] = 1; break; } }
+    }
+  }
+  return out;
+}
+
+// استخراج مرز دقیق اتاق و تبدیل به اضلاع صاف معماری
+function traceRoomPolygon(visitedMask, expandSteps) {
+  let mask = visitedMask.slice();
+  // بازگرداندن مرز تا لبه دقیق دیوار واقعی
+  for (let s = 0; s < expandSteps; s++) {
+    const next = mask.slice();
+    for (let y = 1; y < workH - 1; y++) {
+      for (let x = 1; x < workW - 1; x++) {
+        const idx = y * workW + x;
+        if (mask[idx] || rawWall[idx]) continue;
+        if (mask[idx - 1] || mask[idx + 1] || mask[idx - workW] || mask[idx + workW]) next[idx] = 1;
+      }
+    }
+    mask = next;
+  }
+
+  const pw = workW + 2, ph = workH + 2;
+  const pad = new Uint8Array(pw * ph);
+  let sx = -1, sy = -1;
+  for (let y = 0; y < workH; y++) {
+    for (let x = 0; x < workW; x++) {
+      if (mask[y * workW + x]) {
+        pad[(y + 1) * pw + (x + 1)] = 1;
+        if (sx < 0) { sx = x + 1; sy = y + 1; }
+      }
+    }
+  }
+  if (sx < 0) return [];
+
+  const dirs = [[-1,0],[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1]];
+  const contour = [{ x: sx - 1, y: sy - 1 }];
+  let cx = sx, cy = sy, backDir = 0;
+  const maxIter = workW * workH * 2;
+
+  for (let step = 0; step < maxIter; step++) {
+    let found = false;
+    for (let k = 1; k <= 8; k++) {
+      const d = (backDir + k) % 8;
+      const nx = cx + dirs[d][0], ny = cy + dirs[d][1];
+      if (pad[ny * pw + nx]) {
+        const prevD = (backDir + k - 1) % 8;
+        const dx = (cx + dirs[prevD][0]) - nx, dy = (cy + dirs[prevD][1]) - ny;
+        let newBack = 0;
+        for (let m = 0; m < 8; m++) {
+          if (dirs[m][0] === dx && dirs[m][1] === dy) { newBack = m; break; }
+        }
+        cx = nx; cy = ny; backDir = newBack;
+        found = true; break;
+      }
+    }
+    if (!found || (cx === sx && cy === sy && backDir === 0)) break;
+    contour.push({ x: cx - 1, y: cy - 1 });
+  }
+  if (contour.length < 6) return [];
+
+  // ساده‌سازی مرز به گوشه‌های صاف (الگوریتم Douglas-Peucker)
+  let farIdx = 0, maxD = 0;
+  for (let i = 1; i < contour.length; i++) {
+    const d = dist(contour[0], contour[i]);
+    if (d > maxD) { maxD = d; farIdx = i; }
+  }
+  const eps = Math.max(2.4, Math.min(7, maxD * 0.022));
+  const p1 = simplifyRDP(contour.slice(0, farIdx + 1), eps);
+  const p2 = simplifyRDP(contour.slice(farIdx).concat([contour[0]]), eps);
+  let poly = p1.slice(0, -1).concat(p2.slice(0, -1));
+
+  // حذف نقاط هم‌راستا برای تمیز شدن اضلاع دیوار
+  if (poly.length > 3) {
+    const cleaned = [];
+    for (let i = 0; i < poly.length; i++) {
+      const prev = poly[(i - 1 + poly.length) % poly.length];
+      const cur = poly[i];
+      const nxt = poly[(i + 1) % poly.length];
+      const v1x = cur.x - prev.x, v1y = cur.y - prev.y;
+      const v2x = nxt.x - cur.x, v2y = nxt.y - cur.y;
+      const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+      if (l1 > 1.5 && l2 > 1.5) {
+        const sinA = Math.abs(v1x * v2y - v1y * v2x) / (l1 * l2);
+        if (sinA > 0.11) cleaned.push(cur);
+      }
+    }
+    if (cleaned.length >= 3) poly = cleaned;
+  }
+
+  return poly.map(p => ({ x: (p.x + 0.5) / workScale, y: (p.y + 0.5) / workScale }));
+}
+
+function simplifyRDP(pts, eps) {
+  if (pts.length <= 2) return pts;
+  let maxDist = 0, idx = 0;
+  const a = pts[0], b = pts[pts.length - 1];
+  const dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy;
+  for (let i = 1; i < pts.length - 1; i++) {
+    let d;
+    if (len2 === 0) d = dist(pts[i], a);
+    else {
+      const t = Math.max(0, Math.min(1, ((pts[i].x - a.x) * dx + (pts[i].y - a.y) * dy) / len2));
+      d = dist(pts[i], { x: a.x + t * dx, y: a.y + t * dy });
+    }
+    if (d > maxDist) { maxDist = d; idx = i; }
+  }
+  if (maxDist > eps) {
+    const left = simplifyRDP(pts.slice(0, idx + 1), eps);
+    const right = simplifyRDP(pts.slice(idx), eps);
+    return left.slice(0, -1).concat(right);
+  }
+  return [a, b];
+}
+
+// تشخیص خودکار یک اتاق با یک لمس
+function detectRoomAt(imgPt) {
+  if (!imgLoaded || !rawWall) return;
+  if (!ppm) {
+    alert('ابتدا در بخش «۱. مقیاس»، مقیاس نقشه را تنظیم کنید.');
+    setMode('scale');
+    return;
+  }
+  const wx = Math.round(imgPt.x * workScale), wy = Math.round(imgPt.y * workScale);
+  if (wx < 1 || wy < 1 || wx >= workW - 1 || wy >= workH - 1) return;
+
+  const radii = gapSetting === 'auto' ? [1, 3, 6, 9] : [gapSetting];
+  const total = workW * workH;
+  const q = new Int32Array(total);
+  let bestVisited = null, usedRadius = 1;
+
+  for (const r of radii) {
+    const walls = dilateMask(rawWall, workW, workH, r);
+    // پیدا کردن نزدیک‌ترین نقطه آزاد اطراف محل لمس
+    let seed = -1;
+    search: for (let rad = 0; rad <= 14; rad++) {
+      for (let dy = -rad; dy <= rad; dy++) {
+        for (let dx = -rad; dx <= rad; dx++) {
+          const nx = wx + dx, ny = wy + dy;
+          if (nx > 0 && ny > 0 && nx < workW - 1 && ny < workH - 1 && !walls[ny * workW + nx]) {
+            seed = ny * workW + nx; break search;
+          }
+        }
+      }
+    }
+    if (seed < 0) continue;
+
+    const vis = new Uint8Array(total);
+    let head = 0, tail = 0, count = 0, leaked = false;
+    q[tail++] = seed; vis[seed] = 1;
+
+    while (head < tail) {
+      const id = q[head++];
+      const x = id % workW, y = (id / workW) | 0;
+      count++;
+      if (x === 0 || y === 0 || x === workW - 1 || y === workH - 1) leaked = true;
+      if (x > 0 && !walls[id - 1] && !vis[id - 1]) { vis[id - 1] = 1; q[tail++] = id - 1; }
+      if (x < workW - 1 && !walls[id + 1] && !vis[id + 1]) { vis[id + 1] = 1; q[tail++] = id + 1; }
+      if (y > 0 && !walls[id - workW] && !vis[id - workW]) { vis[id - workW] = 1; q[tail++] = id - workW; }
+      if (y < workH - 1 && !walls[id + workW] && !vis[id + workW]) { vis[id + workW] = 1; q[tail++] = id + workW; }
+    }
+
+    if (!leaked && count > 50 && count < total * 0.62) {
+      bestVisited = vis; usedRadius = r; break;
+    }
+  }
+
+  if (!bestVisited) {
+    alert('مرز این فضا باز است و به بیرون نشت کرد.\nگزینه «بستن بازشو: زیاد» را بزنید یا از تب «۳. رسم و خط‌کش» گوشه‌ها را مشخص کنید.');
+    return;
+  }
+
+  const poly = traceRoomPolygon(bestVisited, usedRadius);
+  if (poly.length >= 3) {
+    batchRooms = [];
+    points = poly;
+    draw();
+    updateStats();
+  }
+}
+
+// تحلیل خودکار تمام فضاهای پلان به صورت یکجا
+function detectAllRooms() {
+  if (!imgLoaded || !rawWall) return;
+  if (!ppm) { alert('ابتدا مقیاس نقشه را تنظیم کنید.'); setMode('scale'); return; }
+
+  const r = gapSetting === 'auto' ? 3 : gapSetting;
+  const walls = dilateMask(rawWall, workW, workH, r);
+  const total = workW * workH;
+  const globalVis = new Uint8Array(total);
+  const q = new Int32Array(total);
+  const workPPM = ppm * workScale;
+  const minPixels = Math.max(180, 0.4 * workPPM * workPPM);
+  const found = [];
+
+  for (let start = 0; start < total; start++) {
+    if (walls[start] || globalVis[start]) continue;
+    let head = 0, tail = 0, count = 0, touchEdge = false;
+    const comp = [];
+    q[tail++] = start; globalVis[start] = 1;
+
+    while (head < tail) {
+      const id = q[head++];
+      comp.push(id); count++;
+      const x = id % workW, y = (id / workW) | 0;
+      if (x === 0 || y === 0 || x === workW - 1 || y === workH - 1) touchEdge = true;
+      if (x > 0 && !walls[id - 1] && !globalVis[id - 1]) { globalVis[id - 1] = 1; q[tail++] = id - 1; }
+      if (x < workW - 1 && !walls[id + 1] && !globalVis[id + 1]) { globalVis[id + 1] = 1; q[tail++] = id + 1; }
+      if (y > 0 && !walls[id - workW] && !globalVis[id - workW]) { globalVis[id - workW] = 1; q[tail++] = id - workW; }
+      if (y < workH - 1 && !walls[id + workW] && !globalVis[id + workW]) { globalVis[id + workW] = 1; q[tail++] = id + workW; }
+    }
+
+    if (!touchEdge && count >= minPixels && count < total * 0.45) {
+      found.push({ pixels: comp, count });
+    }
+  }
+
+  found.sort((a, b) => b.count - a.count);
+  const topRooms = found.slice(0, 20);
+  batchRooms = [];
+
+  topRooms.forEach((rm, idx) => {
+    const mask = new Uint8Array(total);
+    for (const id of rm.pixels) mask[id] = 1;
+    const poly = traceRoomPolygon(mask, r);
+    if (poly.length >= 3) {
+      const g = polygonMetrics(poly);
+      batchRooms.push({
+        name: `فضای ${idx + 1}`,
+        pts: poly,
+        area: g.area / (ppm * ppm),
+        per: g.per / ppm,
+        w: g.w / ppm,
+        h: g.h / ppm,
+        cx: g.cx, cy: g.cy
+      });
+    }
+  });
+
+  if (!batchRooms.length) {
+    alert('فضای بسته‌ای پیدا نشد. حساسیت خطوط یا بستن بازشو را تغییر دهید.');
+    return;
+  }
+  points = [];
+  draw();
+  updateStats();
+}
+
+// مدیریت حالت‌ها و مقیاس
+function setMode(m) {
+  mode = m;
+  $('tabScale').classList.toggle('active-tab', m === 'scale');
+  $('tabAuto').classList.toggle('active-tab', m === 'auto');
+  $('tabDraw').classList.toggle('active-tab', m === 'draw');
+
+  $('optScale').style.display = m === 'scale' ? 'block' : 'none';
+  $('optAuto').style.display = m === 'auto' ? 'block' : 'none';
+  $('optDraw').style.display = m === 'draw' ? 'block' : 'none';
+
+  const hints = {
+    scale: 'یک اندازه مشخص روی نقشه پیدا کنید (مثلاً ۵ متر). عدد را وارد کرده و دو سر آن خط را روی نقشه لمس کنید (یا با علامت + مرکز ثبت کنید).',
+    auto: 'داخل هر اتاق در نقشه یک ضربه بزنید تا شکل و ابعاد دیوارهای آن خودکار استخراج شود! (گوشه‌های استخراج‌شده را می‌توانید با کشیدن اصلاح کنید).',
+    draw: 'برای اندازه‌گیری خط، ارتفاع مقطع، شیب یا رسم دستی فضا: گوشه‌ها را لمس کنید یا نقشه را حرکت داده و دکمه «ثبت در مرکز (+)» را بزنید.'
+  };
+  $('hintBox').innerText = hints[m];
+
+  const btnTxt = {
+    scale: '🎯 ثبت نقطه مقیاس در مرکز (+)',
+    auto: '🪄 تشخیص فضای زیر علامت (+)',
+    draw: '➕ ثبت گوشه در مرکز (+)'
+  };
+  $('centerActBtn').innerText = btnTxt[m];
+  draw();
+}
+
+function setDocType(t) {
+  docType = t;
+  $('docPlan').classList.toggle('active-tab', t === 'plan');
+  $('docPlan').classList.toggle('outline', t !== 'plan');
+  $('docSec').classList.toggle('active-tab', t === 'sec');
+  $('docSec').classList.toggle('outline', t !== 'sec');
+  $('extraParamLbl').innerText = t === 'plan' ? 'ارتفاع دیوارها (متر):' : 'عمق / طول مقطع برای حجم (متر):';
+  $('extraParam').value = t === 'plan' ? '2.80' : '1.00';
+  updateStats();
+}
+
+function recalcScale() {
+  const real = parseFloat($('refLen').value);
+  if (calPts.length === 2 && real > 0) {
+    const px = dist(calPts[0], calPts[1]);
+    if (px > 2) {
+      ppm = px / real;
+      updateScaleBadge();
+      updateStats();
+      draw();
+    }
+  }
+}
+
+function setPdfScale(denom) {
+  if (!pdfDoc) return;
+  // در PDF استاندارد 72 نقطه در اینچ = 0.0254 متر
+  ppm = (72 * pdfRenderScale) / (0.0254 * denom);
+  calPts = [];
+  updateScaleBadge(`✅ مقیاس PDF (۱:${denom})`);
+  setMode('auto');
+  draw();
+  updateStats();
+}
+
+function resetScale() {
+  calPts = []; ppm = null;
+  updateScaleBadge();
+  draw();
+}
+
+function updateScaleBadge(customTxt) {
+  const b = $('scaleBadge');
+  if (ppm) {
+    b.className = 'scale-badge scale-ok';
+    b.innerText = customTxt || `✅ مقیاس تنظیم شد (${ppm.toFixed(1)} px/m)`;
+  } else {
+    b.className = 'scale-badge scale-no';
+    b.innerText = '⚠️ مقیاس تنظیم نشده';
+  }
+}
+
+function snapOrtho(pt, refPt) {
+  if (!refPt || !$('orthoChk').checked) return pt;
+  const dx = Math.abs(pt.x - refPt.x), dy = Math.abs(pt.y - refPt.y);
+  if (dx < dy * 0.12) return { x: refPt.x, y: pt.y };
+  if (dy < dx * 0.12) return { x: pt.x, y: refPt.y };
+  return pt;
+}
+
+function handlePointAction(imgPt) {
+  if (!imgLoaded) return;
+  if (imgPt.x < 0 || imgPt.y < 0 || imgPt.x > img.naturalWidth || imgPt.y > img.naturalHeight) return;
+
+  if (mode === 'scale') {
+    if (calPts.length >= 2) calPts = [];
+    if (calPts.length === 1) imgPt = snapOrtho(imgPt, calPts[0]);
+    calPts.push(imgPt);
+    if (calPts.length === 2) {
+      recalcScale();
+      if (ppm) setTimeout(() => setMode('auto'), 250);
+    }
+  } else if (mode === 'auto') {
+    detectRoomAt(imgPt);
+  } else if (mode === 'draw') {
+    batchRooms = [];
+    const last = points.length ? points[points.length - 1] : null;
+    points.push(snapOrtho(imgPt, last));
+  }
+  draw();
+  updateStats();
+}
+
+function actAtCenter() {
+  handlePointAction(screenToImg({ x: cssW / 2, y: cssH / 2 }));
+}
+
+function zoomStep(factor) {
+  if (!imgLoaded) return;
+  const c = { x: cssW / 2, y: cssH / 2 };
+  const im = screenToImg(c);
+  view.scale = Math.max(0.1, Math.min(25, view.scale * factor));
+  view.x = c.x - im.x * view.scale;
+  view.y = c.y - im.y * view.scale;
+  draw();
+}
+
+// کنترل لمس هوشمند: حرکت روان ۱ انگشتی، زوم ۲ انگشتی، ضربه دقیق و جابه‌جایی گوشه‌ها با ذره‌بین
+const pointers = new Map();
+let gesture = null;
+
+function getCanvasPos(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+function showLoupe(imgPt) {
+  if (!imgLoaded) return;
+  loupe.style.display = 'block';
+  const span = Math.max(24, 60 / Math.max(0.5, view.scale));
+  lctx.fillStyle = '#fff';
+  lctx.fillRect(0, 0, loupe.width, loupe.height);
+  lctx.drawImage(img, imgPt.x - span / 2, imgPt.y - span / 2, span, span, 0, 0, loupe.width, loupe.height);
+  lctx.strokeStyle = '#d32f2f'; lctx.lineWidth = 1.8;
+  lctx.beginPath();
+  lctx.moveTo(loupe.width / 2, 0); lctx.lineTo(loupe.width / 2, loupe.height);
+  lctx.moveTo(0, loupe.height / 2); lctx.lineTo(loupe.width, loupe.height / 2);
+  lctx.stroke();
+}
+
+cv.addEventListener('pointerdown', e => {
+  if (!imgLoaded) return;
+  e.preventDefault();
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  const pt = getCanvasPos(e);
+  pointers.set(e.pointerId, pt);
+
+  if (pointers.size === 2) {
+    const [a, b] = Array.from(pointers.values());
+    gesture = {
+      type: 'pinch',
+      dist: dist(a, b),
+      mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+    };
+    loupe.style.display = 'none';
+    return;
+  }
+
+  // بررسی لمس روی یکی از گوشه‌های موجود برای ویرایش
+  const targetArr = mode === 'scale' ? calPts : points;
+  for (let i = 0; i < targetArr.length; i++) {
+    if (dist(imgToScreen(targetArr[i]), pt) < 24) {
+      gesture = { type: 'vertex', arr: targetArr, idx: i };
+      showLoupe(targetArr[i]);
+      return;
+    }
+  }
+
+  gesture = { type: 'tapOrPan', startX: pt.x, startY: pt.y, lastX: pt.x, lastY: pt.y };
+});
+
+cv.addEventListener('pointermove', e => {
+  if (!pointers.has(e.pointerId) || !gesture) return;
+  const pt = getCanvasPos(e);
+  pointers.set(e.pointerId, pt);
+
+  if (pointers.size === 2 && gesture.type === 'pinch') {
+    const [a, b] = Array.from(pointers.values());
+    const newDist = Math.max(10, dist(a, b));
+    const newMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const anchor = screenToImg(gesture.mid);
+    view.scale = Math.max(0.1, Math.min(25, view.scale * (newDist / gesture.dist)));
+    view.x = newMid.x - anchor.x * view.scale;
+    view.y = newMid.y - anchor.y * view.scale;
+    gesture.dist = newDist;
+    gesture.mid = newMid;
+    draw();
+    return;
+  }
+
+  if (gesture.type === 'vertex') {
+    let im = screenToImg(pt);
+    if (mode === 'draw' && gesture.arr.length > 1 && gesture.idx > 0) {
+      im = snapOrtho(im, gesture.arr[gesture.idx - 1]);
+    }
+    gesture.arr[gesture.idx] = im;
+    showLoupe(im);
+    if (mode === 'scale' && calPts.length === 2) recalcScale();
+    draw();
+    updateStats();
+    return;
+  }
+
+  if (gesture.type === 'tapOrPan') {
+    if (Math.hypot(pt.x - gesture.startX, pt.y - gesture.startY) > 8) {
+      gesture.type = 'pan';
+    }
+  }
+  if (gesture.type === 'pan') {
+    view.x += pt.x - gesture.lastX;
+    view.y += pt.y - gesture.lastY;
+    gesture.lastX = pt.x;
+    gesture.lastY = pt.y;
+    draw();
+  }
+});
+
+function onPointerEnd(e) {
+  if (!pointers.has(e.pointerId)) return;
+  const endPt = getCanvasPos(e);
+  pointers.delete(e.pointerId);
+  loupe.style.display = 'none';
+
+  if (pointers.size === 1) {
+    const rem = Array.from(pointers.values())[0];
+    gesture = { type: 'pan', lastX: rem.x, lastY: rem.y };
+    return;
+  }
+  if (pointers.size === 0 && gesture) {
+    if (gesture.type === 'tapOrPan') {
+      handlePointAction(screenToImg(endPt));
+    }
+    gesture = null;
+  }
+}
+cv.addEventListener('pointerup', onPointerEnd);
+cv.addEventListener('pointercancel', onPointerEnd);
+
+// رسم روی بوم
+function draw() {
+  ctx.clearRect(0, 0, cssW, cssH);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(0, 0, cssW, cssH);
+
+  if (!imgLoaded) {
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 14px Tahoma';
+    ctx.textAlign = 'center';
+    ctx.fillText('عکس یا فایل PDF نقشه را از بالا انتخاب کنید', cssW / 2, cssH / 2);
+    return;
+  }
+
+  ctx.save();
+  ctx.translate(view.x, view.y);
+  ctx.scale(view.scale, view.scale);
+  ctx.drawImage(img, 0, 0);
+  ctx.restore();
+
+  // رسم فضاهای تحلیل یکجا
+  const palette = ['#2563eb','#16a34a','#ea580c','#9333ea','#0891b2','#dc2626','#4f46e5','#ca8a04'];
+  batchRooms.forEach((rm, idx) => {
+    const col = palette[idx % palette.length];
+    ctx.beginPath();
+    rm.pts.forEach((p, i) => {
+      const s = imgToScreen(p);
+      i === 0 ? ctx.moveTo(s.x, s.y) : ctx.lineTo(s.x, s.y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = col + '38';
+    ctx.fill();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const c = imgToScreen({ x: rm.cx, y: rm.cy });
+    drawLabel(ctx, `${rm.name}: ${rm.area.toFixed(1)} m²`, c.x, c.y, col);
+  });
+
+  // رسم خط مقیاس
+  if (calPts.length) {
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    calPts.forEach((p, i) => {
+      const s = imgToScreen(p);
+      i === 0 ? ctx.moveTo(s.x, s.y) : ctx.lineTo(s.x, s.y);
+    });
+    ctx.stroke();
+    calPts.forEach(p => {
+      const s = imgToScreen(p);
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(s.x, s.y, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    });
+    if (calPts.length === 2) {
+      const a = imgToScreen(calPts[0]), b = imgToScreen(calPts[1]);
+      drawLabel(ctx, `مقیاس: ${$('refLen').value} متر`, (a.x + b.x) / 2, (a.y + b.y) / 2 - 12, '#dc2626');
+    }
+  }
+
+  // رسم شکل فعال (تشخیص خودکار یا دستی)
+  if (points.length) {
+    ctx.beginPath();
+    points.forEach((p, i) => {
+      const s = imgToScreen(p);
+      i === 0 ? ctx.moveTo(s.x, s.y) : ctx.lineTo(s.x, s.y);
+    });
+    if (points.length >= 3) {
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(21, 101, 192, 0.24)';
+      ctx.fill();
+    }
+    ctx.strokeStyle = '#0d47a1';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    // نمایش طول هر ضلع روی نقشه
+    if (ppm && points.length >= 2) {
+      const segCount = points.length === 2 ? 1 : points.length;
+      for (let i = 0; i < segCount; i++) {
+        const p1 = points[i], p2 = points[(i + 1) % points.length];
+        const mLen = dist(p1, p2) / ppm;
+        if (mLen < 0.08) continue;
+        const s1 = imgToScreen(p1), s2 = imgToScreen(p2);
+        if (dist(s1, s2) > 28) {
+          drawLabel(ctx, `${mLen.toFixed(2)}m`, (s1.x + s2.x) / 2, (s1.y + s2.y) / 2, '#0f172a');
+        }
+      }
+    }
+
+    points.forEach((p, i) => {
+      const s = imgToScreen(p);
+      ctx.fillStyle = i === 0 ? '#f59e0b' : '#1d4ed8';
+      ctx.beginPath(); ctx.arc(s.x, s.y, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    });
+  }
+
+  // نشانگر دقیق وسط صفحه (+)
+  const mx = cssW / 2, my = cssH / 2;
+  ctx.strokeStyle = 'rgba(220,38,38,0.85)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(mx - 12, my); ctx.lineTo(mx + 12, my);
+  ctx.moveTo(mx, my - 12); ctx.lineTo(mx, my + 12);
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(mx, my, 3, 0, Math.PI * 2); ctx.stroke();
+}
+
+function drawLabel(c, text, x, y, bg) {
+  c.font = 'bold 11px Tahoma';
+  const w = c.measureText(text).width + 10;
+  c.fillStyle = bg;
+  c.beginPath();
+  c.roundRect ? c.roundRect(x - w / 2, y - 10, w, 20, 5) : c.rect(x - w / 2, y - 10, w, 20);
+  c.fill();
+  c.fillStyle = '#fff';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(text, x, y);
+}
+
+// محاسبات هندسی دقیق پلان و مقطع
+function polygonMetrics(pts) {
+  let area2 = 0, per = 0, minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  let cx = 0, cy = 0;
+  const walls = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    area2 += a.x * b.y - b.x * a.y;
+    const d = dist(a, b);
+    per += d;
+    walls.push(d);
+    if (a.x < minX) minX = a.x; if (a.x > maxX) maxX = a.x;
+    if (a.y < minY) minY = a.y; if (a.y > maxY) maxY = a.y;
+    cx += a.x; cy += a.y;
+  }
+  return {
+    area: Math.abs(area2) / 2,
+    per, walls,
+    w: maxX - minX, h: maxY - minY,
+    cx: cx / pts.length, cy: cy / pts.length
+  };
+}
+
+function updateStats() {
+  const box = $('liveResult');
+  const extra = parseFloat($('extraParam').value) || 0;
+
+  if (batchRooms.length) {
+    let sumA = 0;
+    let html = '<div class="walls-list"><b>فضاهای شناسایی‌شده در کل نقشه:</b><br>';
+    batchRooms.forEach(r => {
+      sumA += r.area;
+      html += `• <b>${r.name}</b>: مساحت ${r.area.toFixed(2)} m² | محیط ${r.per.toFixed(2)} m | ابعاد ${r.w.toFixed(2)}×${r.h.toFixed(2)} m<br>`;
+    });
+    html += `</div><div class="stat-box" style="margin-top:6px"><span>جمع کل مساحت خالص فضاها</span><b>${sumA.toFixed(2)} متر مربع</b></div>`;
+    box.innerHTML = html;
+    return;
+  }
+
+  if (!ppm) {
+    box.innerHTML = '<div class="hint" style="margin:0">برای مشاهده متراژ و ابعاد واقعی، ابتدا مقیاس نقشه را تنظیم کنید.</div>';
+    return;
+  }
+
+  if (points.length < 2) {
+    box.innerHTML = '<div class="hint" style="margin:0">داخل یک اتاق ضربه بزنید (حالت خودکار) یا حداقل ۲ نقطه در حالت رسم مشخص کنید.</div>';
+    return;
+  }
+
+  // حالت ۲ نقطه‌ای (خط‌کش، ارتفاع مقطع، دهانه یا شیب)
+  if (points.length === 2) {
+    const dx = Math.abs(points[1].x - points[0].x) / ppm;
+    const dy = Math.abs(points[1].y - points[0].y) / ppm;
+    const len = Math.hypot(dx, dy);
+    const slopePct = dx > 0.001 ? (dy / dx) * 100 : 999;
+    const slopeDeg = Math.atan2(dy, dx) * 180 / Math.PI;
+
+    if (docType === 'plan') {
+      box.innerHTML = `
+        <div class="stats-grid">
+          <div class="stat-box"><span>طول دیوار / خط</span><b>${len.toFixed(2)} متر</b></div>
+          <div class="stat-box blue"><span>مساحت دیوار (با ارتفاع ${extra}m)</span><b>${(len * extra).toFixed(2)} m²</b></div>
+          <div class="stat-box blue"><span>تصویر افقی (ΔX)</span><b>${dx.toFixed(2)} متر</b></div>
+          <div class="stat-box blue"><span>تصویر عمودی (ΔY)</span><b>${dy.toFixed(2)} متر</b></div>
+        </div>`;
+    } else {
+      box.innerHTML = `
+        <div class="stats-grid">
+          <div class="stat-box"><span>ارتفاع عمودی مقطع (ΔY)</span><b>${dy.toFixed(2)} متر</b></div>
+          <div class="stat-box"><span>عرض دهانه افقی (ΔX)</span><b>${dx.toFixed(2)} متر</b></div>
+          <div class="stat-box blue"><span>طول واقعی (مورب)</span><b>${len.toFixed(2)} متر</b></div>
+          <div class="stat-box blue"><span>شیب خط / سقف / رمپ</span><b>${dx > 0.01 ? slopePct.toFixed(1) + '%' : 'عمودی'} (${slopeDeg.toFixed(1)}°)</b></div>
+        </div>`;
+    }
+    return;
+  }
+
+  // حالت ۳ نقطه و بیشتر (فضای بسته پلان یا سطح مقطع)
+  const g = polygonMetrics(points);
+  const area = g.area / (ppm * ppm);
+  const per = g.per / ppm;
+  const w = g.w / ppm, h = g.h / ppm;
+  const wallList = g.walls
+    .map(px => px / ppm)
+    .filter(m => m >= 0.05)
+    .map((m, i) => `ضلع ${i + 1}: <b>${m.toFixed(2)}m</b>`)
+    .join(' ، ');
+
+  if (docType === 'plan') {
+    const wallSurf = per * extra;
+    box.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-box"><span>مساحت کف / سقف</span><b>${area.toFixed(2)} m²</b></div>
+        <div class="stat-box"><span>محیط فضا (طول قرنیز)</span><b>${per.toFixed(2)} متر</b></div>
+        <div class="stat-box blue"><span>مساحت دیوارها (ارتفاع ${extra}m)</span><b>${wallSurf.toFixed(2)} m²</b></div>
+        <div class="stat-box blue"><span>ابعاد کلی (طول × عرض)</span><b>${w.toFixed(2)} × ${h.toFixed(2)} m</b></div>
+      </div>
+      <div class="walls-list">📏 <b>طول تک‌تک اضلاع:</b> ${wallList}</div>`;
+  } else {
+    const volume = area * extra;
+    box.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-box"><span>مساحت سطح مقطع / نما</span><b>${area.toFixed(2)} m²</b></div>
+        <div class="stat-box"><span>حجم مقطع (در عمق ${extra}m)</span><b>${volume.toFixed(2)} m³</b></div>
+        <div class="stat-box blue"><span>حداکثر ارتفاع مقطع (ΔY)</span><b>${h.toFixed(2)} متر</b></div>
+        <div class="stat-box blue"><span>عرض دهانه مقطع (ΔX)</span><b>${w.toFixed(2)} متر</b></div>
+      </div>
+      <div class="walls-list">📏 <b>محیط کل مقطع:</b> ${per.toFixed(2)} متر | ${wallList}</div>`;
+  }
+}
+
+function undoAction() {
+  if (mode === 'scale') { calPts.pop(); ppm = null; updateScaleBadge(); }
+  else if (points.length) points.pop();
+  else if (batchRooms.length) batchRooms = [];
+  draw(); updateStats();
+}
+
+function clearCurrent() {
+  points = []; batchRooms = [];
+  draw(); updateStats();
+}
+
+// ذخیره در جدول ریز متره
+function saveCurrent() {
+  if (!ppm) { alert('ابتدا مقیاس را تنظیم کنید.'); return; }
+  const extra = parseFloat($('extraParam').value) || 0;
+  const customName = $('itemName').value.trim();
+
+  if (batchRooms.length) {
+    batchRooms.forEach(r => {
+      savedItems.push({
+        type: 'پلان',
+        name: r.name,
+        main: `${r.area.toFixed(2)} m²`,
+        sub: `محیط: ${r.per.toFixed(2)}m | دیوار: ${(r.per * extra).toFixed(2)}m²`,
+        areaVal: r.area
+      });
+    });
+    batchRooms = [];
+  } else if (points.length === 2) {
+    const dx = Math.abs(points[1].x - points[0].x) / ppm;
+    const dy = Math.abs(points[1].y - points[0].y) / ppm;
+    const len = Math.hypot(dx, dy);
+    savedItems.push({
+      type: docType === 'plan' ? 'خط پلان' : 'اندازه مقطع',
+      name: customName || `اندازه ${savedItems.length + 1}`,
+      main: `${len.toFixed(2)} m`,
+      sub: docType === 'plan' ? `سطح دیوار: ${(len * extra).toFixed(2)}m²` : `ارتفاع ΔY: ${dy.toFixed(2)}m | افقی ΔX: ${dx.toFixed(2)}m`,
+      areaVal: 0
+    });
+    points = [];
+  } else if (points.length >= 3) {
+    const g = polygonMetrics(points);
+    const area = g.area / (ppm * ppm), per = g.per / ppm;
+    savedItems.push({
+      type: docType === 'plan' ? 'پلان' : 'مقطع',
+      name: customName || `فضای ${savedItems.length + 1}`,
+      main: `${area.toFixed(2)} m²`,
+      sub: docType === 'plan'
+        ? `محیط: ${per.toFixed(2)}m | دیوار: ${(per * extra).toFixed(2)}m²`
+        : `ارتفاع: ${(g.h / ppm).toFixed(2)}m | حجم: ${(area * extra).toFixed(2)}m³`,
+      areaVal: area
+    });
+    points = [];
+  } else {
+    alert('ابتدا یک فضا یا اندازه روی نقشه مشخص کنید.');
+    return;
+  }
+
+  $('itemName').value = '';
+  renderSavedTable();
+  draw();
+  updateStats();
+}
+
+function renderSavedTable() {
+  const wrap = $('savedWrap');
+  if (!savedItems.length) {
+    wrap.innerHTML = '<p style="font-size:12px;color:#64748b">موردی ثبت نشده است.</p>';
+    return;
+  }
+  let sumArea = 0;
+  let html = '<table><thead><tr><th>نام</th><th>نوع</th><th>مقدار اصلی</th><th>جزئیات</th><th></th></tr></thead><tbody>';
+  savedItems.forEach((it, idx) => {
+    sumArea += it.areaVal || 0;
+    html += `<tr>
+      <td><b>${it.name}</b></td>
+      <td>${it.type}</td>
+      <td><b>${it.main}</b></td>
+      <td>${it.sub}</td>
+      <td><button class="btn sm red" onclick="delSaved(${idx})">×</button></td>
+    </tr>`;
+  });
+  html += `</tbody></table><div style="margin-top:8px;font-size:13px"><b>جمع مساحت‌های ثبت‌شده: ${sumArea.toFixed(2)} متر مربع</b></div>`;
+  wrap.innerHTML = html;
+}
+
+function delSaved(i) { savedItems.splice(i, 1); renderSavedTable(); }
+function clearSaved() { if (confirm('کل لیست پاک شود؟')) { savedItems = []; renderSavedTable(); } }
+
+function copyReport() {
+  if (!savedItems.length) return alert('لیست خالی است.');
+  const txt = savedItems.map((s, i) => `${i + 1}. ${s.name} (${s.type}): ${s.main} | ${s.sub}`).join('\n');
+  navigator.clipboard.writeText(txt).then(() => alert('گزارش متره کپی شد.'));
+}
+
+function exportCSV() {
+  if (!savedItems.length) return alert('لیست خالی است.');
+  let csv = '\uFEFFردیف,نام فضا یا مقطع,نوع,مقدار اصلی,جزئیات محاسبات\n';
+  savedItems.forEach((s, i) => {
+    csv += `${i + 1},"${s.name}","${s.type}","${s.main}","${s.sub}"\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'metre-report.csv';
+  a.click();
+}
+
+window.addEventListener('resize', () => { initCanvasSize(); draw(); });
+initCanvasSize();
+draw();
+</script>
+</body>
+</html>
+```
+
+---
